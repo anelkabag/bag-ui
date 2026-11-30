@@ -1,308 +1,332 @@
 "use client";
 
-import { motion, Variants } from "motion/react";
+import Image from "next/image";
+import type { ReactNode } from "react";
+import { FaApple, FaDiscord, FaEthereum } from "react-icons/fa6";
 
-/* ─── Animation ─── */
-const fadeUp: Variants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
-};
-const stagger: Variants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.13 } },
-};
+/* ------------------------------------------------------------------ */
+/*  Keyframes (Tailwind can't declare them inline without config)      */
+/* ------------------------------------------------------------------ */
+const KEYFRAMES = `
+@keyframes sb-shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes sb-blink{50%{opacity:0}}
+@keyframes sb-typeline{0%{transform:scaleX(0);opacity:0}12%{opacity:1}30%,80%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@keyframes sb-twinkle{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(.7) rotate(25deg);opacity:.55}}
+@keyframes sb-spin{to{transform:rotate(360deg)}}
+@keyframes sb-flow{to{stroke-dashoffset:-340}}
+@keyframes sb-ring-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes sb-pulse{0%{transform:translate(-50%,-50%) scale(1);opacity:.8}100%{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+@keyframes sb-dock{0%,24%,100%{transform:translate(-50%,-50%) scale(1)}10%{transform:translate(-50%,-64%) scale(1.1)}17%{transform:translate(-50%,-50%) scale(1)}20%{transform:translate(-50%,-55%) scale(1.03)}}
+@keyframes sb-dot{0%,100%{opacity:.5}10%{opacity:1;box-shadow:0 0 6px #fff}}
+@keyframes sb-float{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes sb-glow{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 4px rgba(255,255,255,.08),0 0 22px rgba(255,255,255,.12)}}
+@keyframes sb-code{0%{clip-path:inset(0 100% 0 0)}45%,90%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 0);opacity:0}}
+`;
 
-/* ══════════════════════════════════════════
-   SVG 1 — Connect your stack
-   Radial web with real logo <img> via foreignObject
-══════════════════════════════════════════ */
-const LOGOS = [
-    {
-        label: "Stripe",
-        src: "https://cdn.simpleicons.org/stripe",
-        cx: 62,
-        cy: 62,
-    },
-    {
-        label: "HubSpot",
-        src: "https://cdn.simpleicons.org/hubspot",
-        cx: 198,
-        cy: 62,
-    },
-    {
-        label: "Vercel",
-        src: "https://cdn.simpleicons.org/vercel",
-        cx: 62,
-        cy: 158,
-    },
-    {
-        label: "Xero",
-        src: "https://cdn.simpleicons.org/xero",
-        cx: 198,
-        cy: 158,
-    },
-];
-
-function ConnectSvg() {
-    const cx = 130, cy = 110;
-    return (
-        <svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-            {/* Dashed circles */}
-            <circle cx={cx} cy={cy} r="72" stroke="#d1d5db" strokeWidth="1" strokeDasharray="4 3"/>
-            <circle cx={cx} cy={cy} r="44" stroke="#d1d5db" strokeWidth="1" strokeDasharray="4 3"/>
-            <circle cx={cx} cy={cy} r="20" stroke="#d1d5db" strokeWidth="1"/>
-
-            {/* Center globe */}
-            <circle cx={cx} cy={cy} r="16" fill="white" stroke="#9ca3af" strokeWidth="1.3"/>
-            <ellipse cx={cx} cy={cy} rx="6.5" ry="16" stroke="#9ca3af" strokeWidth="1" fill="none"/>
-            <line x1={cx - 16} y1={cy} x2={cx + 16} y2={cy} stroke="#9ca3af" strokeWidth="1"/>
-            <line x1={cx} y1={cy - 16} x2={cx} y2={cy + 16} stroke="#9ca3af" strokeWidth="1" opacity=".4"/>
-
-            {/* Connector lines to logos */}
-            {LOGOS.map(({ cx: lx, cy: ly, label }) => (
-                <line key={label} x1={cx} y1={cy} x2={lx} y2={ly} stroke="#d1d5db" strokeWidth="1.3"/>
-            ))}
-
-            {/* Logo circles */}
-            {LOGOS.map(({ cx: lx, cy: ly, src, label }) => (
-                <g key={label}>
-                    <circle cx={lx} cy={ly} r="26" fill="white" stroke="#e5e7eb" strokeWidth="1.4"/>
-                    <foreignObject x={lx - 18} y={ly - 18} width="36" height="36">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                            src={src}
-                            alt={label}
-                            width={36}
-                            height={36}
-                            style={{ borderRadius: "50%", objectFit: "contain", width: 36, height: 36 }}
-                        />
-                    </foreignObject>
-                </g>
-            ))}
-        </svg>
-    );
+/* ------------------------------------------------------------------ */
+/*  Shared pieces                                                      */
+/* ------------------------------------------------------------------ */
+function Card({ className, children }: { className: string; children: ReactNode }) {
+  return (
+    <article
+      className={`relative overflow-hidden rounded-[20px] border border-[#252525] bg-[radial-gradient(90%_70%_at_0%_0%,#1a1a1a_0%,#111_60%)] max-[1240px]:col-auto max-[1240px]:row-auto ${className}`}
+    >
+      {children}
+    </article>
+  );
 }
 
-/* ══════════════════════════════════════════
-   SVG 2 — Register once
-   Tree: top pill → globe hub → 3 state nodes (evenly spaced)
-══════════════════════════════════════════ */
-function RegisterSvg() {
-    const hub = { x: 130, y: 118 };
-    const states = [
-        { label: "Texas",      x: 52,  y: 188 },
-        { label: "Washington", x: 130, y: 188 },
-        { label: "California", x: 208, y: 188 },
-    ];
-    const pillW = 148, pillH = 26, pillX = 130 - pillW / 2, pillY = 20;
-
-    return (
-        <svg viewBox="0 0 260 215" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-            {/* Top pill */}
-            <rect x={pillX} y={pillY} width={pillW} height={pillH} rx="13" fill="#1a1a1a"/>
-            <circle cx={pillX + 13} cy={pillY + 13} r="5" fill="#22c55e"/>
-            <text x={pillX + 23} y={pillY + 17} fontSize="9" fill="white" fontWeight="600" fontFamily="Inter,sans-serif">
-                Registered on Kintsugi
-            </text>
-
-            {/* Vertical trunk to hub */}
-            <line x1="130" y1={pillY + pillH} x2="130" y2={hub.y - 18} stroke="#9ca3af" strokeWidth="1.5"/>
-
-            {/* Globe hub */}
-            <circle cx={hub.x} cy={hub.y} r="18" fill="white" stroke="#9ca3af" strokeWidth="1.4"/>
-            <ellipse cx={hub.x} cy={hub.y} rx="7" ry="18" stroke="#9ca3af" strokeWidth="1" fill="none"/>
-            <line x1={hub.x - 18} y1={hub.y} x2={hub.x + 18} y2={hub.y} stroke="#9ca3af" strokeWidth="1"/>
-            <line x1={hub.x} y1={hub.y - 18} x2={hub.x} y2={hub.y + 18} stroke="#9ca3af" strokeWidth="1" opacity=".4"/>
-
-            {/* Branch lines hub → state nodes */}
-            {states.map(({ x, y, label }) => (
-                <line key={label} x1={hub.x} y1={hub.y + 18} x2={x} y2={y - 11} stroke="#9ca3af" strokeWidth="1.5"/>
-            ))}
-
-            {/* State pill nodes */}
-            {states.map(({ x, y, label }) => {
-                const w = label.length * 6 + 22;
-                return (
-                    <g key={label}>
-                        <rect x={x - w / 2} y={y - 11} width={w} height="22" rx="11" fill="white" stroke="#e5e7eb" strokeWidth="1.3"/>
-                        <circle cx={x - w / 2 + 10} cy={y} r="4" fill="#22c55e"/>
-                        <text
-                            x={x - w / 2 + 19}
-                            y={y + 4}
-                            fontSize="8.5"
-                            fill="#374151"
-                            fontFamily="Inter,sans-serif"
-                        >{label}</text>
-                    </g>
-                );
-            })}
-        </svg>
-    );
+function Head({ icon, title, children, className = "top-[25px] right-6" }: { icon: ReactNode; title: string; children: ReactNode; className?: string }) {
+  return (
+    <div className={`absolute left-6 ${className}`}>
+      <div className="flex items-center gap-[11px] text-[21px] font-medium leading-[26px] tracking-[-0.3px]">
+        {icon}
+        {title}
+      </div>
+      <p className="mt-[9px] text-[11.5px] leading-[22px] text-[#8a8a8a]">{children}</p>
+    </div>
+  );
 }
 
-/* ══════════════════════════════════════════
-   SVG 3 — Filing autopilot: clean table
-══════════════════════════════════════════ */
-const TAX_ROWS = [
-    { state: "Alabama",    amount: "$83,176",  status: "Filed",  statusBg: "#dcfce7", statusColor: "#16a34a" },
-    { state: "Texas",      amount: "$73,255",  status: "Filed",  statusBg: "#dcfce7", statusColor: "#16a34a" },
-    { state: "California", amount: "$123,150", status: "Filing", statusBg: "#fef3c7", statusColor: "#d97706", highlight: true },
-    { state: "New York",   amount: "$153,155", status: "Due",    statusBg: "#fee2e2", statusColor: "#dc2626" },
-    { state: "Washington", amount: "$96,777",  status: "Due",    statusBg: "#fee2e2", statusColor: "#dc2626" },
-];
+const ic = "h-4 w-4 flex-none";
+const fadeB = "[mask-image:linear-gradient(to_bottom,#000_45%,transparent_100%)]";
+const blk =
+  "absolute rounded-[3px] bg-[linear-gradient(100deg,transparent_35%,rgba(255,255,255,.07)_50%,transparent_65%)] bg-[length:300%_100%] animate-[sb-shimmer_2.6s_linear_infinite] motion-reduce:animate-none";
+const line =
+  "absolute h-1 origin-left rounded-sm animate-[sb-typeline_4s_cubic-bezier(.5,0,.2,1)_infinite] motion-reduce:animate-none";
+const app =
+  "absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[22%] shadow-[0_8px_18px_rgba(0,0,0,.5)] animate-[sb-dock_3.5s_ease-in-out_infinite] motion-reduce:animate-none";
+const pulse =
+  "absolute left-1/2 top-[196px] h-[88px] w-[88px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[.35] animate-[sb-pulse_2.8s_ease-out_infinite] motion-reduce:hidden";
+const flow = "animate-[sb-flow_3.2s_linear_infinite] motion-reduce:animate-none";
 
-function FilingSvg() {
-    const colState = 30, colAmount = 148, colStatus = 222;
-    const rowH = 30, headerY = 38, firstRowY = 58;
+/* ------------------------------------------------------------------ */
+/*  Section                                                            */
+/* ------------------------------------------------------------------ */
+export default function ServicesBento() {
+  return (
+    <div className="grid min-h-[978px] place-items-center bg-[#0a0a0a] px-4 py-[60px] font-['Inter',system-ui,sans-serif] text-[#f2f2f2] antialiased [line-height:normal]">
+      <style>{KEYFRAMES}</style>
 
-    return (
-        <svg viewBox="0 0 260 210" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-            {/* Card bg */}
-            <rect x="14" y="10" width="232" height="190" rx="10" fill="white" stroke="#e5e7eb" strokeWidth="1.2"/>
+      <div className="grid grid-cols-[282px_82px_384px_382px] grid-rows-[196px_90px_266px] gap-5 max-[1240px]:w-[min(420px,100%)] max-[1240px]:grid-cols-1 max-[1240px]:grid-rows-none">
+        {/* ===== Web development ===== */}
+        <Card className="col-[1/3] row-[1/3] max-[1240px]:h-[300px]">
+          <Head
+            title="Web development"
+            icon={
+              <svg className={ic} viewBox="0 0 16 16" fill="#fff">
+                <path d="M3 2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" />
+                <rect x="4.5" y="5.5" width="2.4" height="2.4" rx=".6" fill="#111" />
+                <rect x="9.1" y="5.5" width="2.4" height="2.4" rx=".6" fill="#111" />
+              </svg>
+            }
+          >
+            We create visually appealing, easy-to-navigate websites.
+          </Head>
 
-            {/* Header row bg */}
-            <rect x="14" y="10" width="232" height="32" rx="10" fill="#f9fafb"/>
-            <rect x="14" y="30" width="232" height="12" fill="#f9fafb"/>
-
-            {/* Header labels */}
-            <text x={colState}  y={headerY} fontSize="8" fontWeight="600" fill="#9ca3af" fontFamily="Inter,sans-serif" letterSpacing="0.05em">STATE</text>
-            <text x={colAmount} y={headerY} fontSize="8" fontWeight="600" fill="#9ca3af" fontFamily="Inter,sans-serif" letterSpacing="0.05em" textAnchor="end">AMOUNT</text>
-            <text x={colStatus} y={headerY} fontSize="8" fontWeight="600" fill="#9ca3af" fontFamily="Inter,sans-serif" letterSpacing="0.05em" textAnchor="end">STATUS</text>
-
-            {/* Divider under header */}
-            <line x1="14" y1="42" x2="246" y2="42" stroke="#f3f4f6" strokeWidth="1"/>
-
-            {TAX_ROWS.map(({ state, amount, status, statusBg, statusColor, highlight }, i) => {
-                const y = firstRowY + i * rowH;
-                const pillW = 38, pillH = 18;
-                return (
-                    <g key={state}>
-                        {highlight && (
-                            <rect x="14" y={y - 13} width="232" height={rowH} fill="#f0fdf4"/>
-                        )}
-                        <text
-                            x={colState} y={y + 2}
-                            fontSize="9.5"
-                            fill={highlight ? "#15803d" : "#374151"}
-                            fontWeight={highlight ? "600" : "400"}
-                            fontFamily="Inter,sans-serif"
-                        >{state}</text>
-                        <text
-                            x={colAmount} y={y + 2}
-                            fontSize="9.5"
-                            fill={highlight ? "#15803d" : "#374151"}
-                            fontWeight={highlight ? "700" : "500"}
-                            fontFamily="Inter,sans-serif"
-                            textAnchor="end"
-                        >{amount}</text>
-                        {/* Status pill */}
-                        <rect
-                            x={colStatus - pillW} y={y - 11}
-                            width={pillW} height={pillH}
-                            rx="9" fill={statusBg}
-                        />
-                        <text
-                            x={colStatus - pillW / 2} y={y + 2}
-                            fontSize="8" fill={statusColor}
-                            fontWeight="600" fontFamily="Inter,sans-serif"
-                            textAnchor="middle"
-                        >{status}</text>
-                        {/* Row divider */}
-                        {i < TAX_ROWS.length - 1 && (
-                            <line x1="22" y1={y + 17} x2="238" y2={y + 17} stroke="#f3f4f6" strokeWidth="1"/>
-                        )}
-                    </g>
-                );
-            })}
-        </svg>
-    );
-}
-
-/* ─── Steps ─── */
-const steps = [
-    {
-        num: "01",
-        title: "Connect your stack in minutes.",
-        desc: "Link Chargebee, Stripe, QuickBooks, and NetSuite. Our native integrations mean the setup is simple and the connection is stable.",
-        Illustration: ConnectSvg,
-    },
-    {
-        num: "02",
-        title: "Register once, collect everywhere.",
-        desc: "We identify where you need to pay sales tax. Then we handle the state registrations so you can collect the right sales tax on every invoice.",
-        Illustration: RegisterSvg,
-    },
-    {
-        num: "03",
-        title: "Put filing on autopilot.",
-        desc: "Returns are filed and paid on time. Sales tax runs quietly in the background while you focus on growth.",
-        Illustration: FilingSvg,
-    },
-];
-
-/* ─── Main ─── */
-export default function FeaturesSection2() {
-    return (
-        <section className="w-full py-20 px-4">
-            <div className="max-w-5xl mx-auto">
-
-                {/* ── Hero copy ── */}
-                <motion.div
-                    className="text-center max-w-3xl mx-auto mb-16"
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: "-80px" }}
-                    variants={stagger}
-                >
-                    <motion.h2
-                        variants={fadeUp}
-                        className="text-[2.4rem] sm:text-[3rem] font-semibold text-[#1a1a1a] leading-[1.1] tracking-tight mb-6"
-                    >
-                        A tax platform designed for your business.
-                    </motion.h2>
-                    <motion.p variants={fadeUp} className="text-[15px] text-[#6b7280] leading-relaxed mb-3 max-w-xl mx-auto">
-                        You spend days fixing sync errors between your tax software and QuickBooks. Your support
-                        tickets take a week to get a real answer. You track nexus thresholds on a spreadsheet,
-                        hoping you don&apos;t miss one.
-                    </motion.p>
-                    <motion.p variants={fadeUp} className="text-[15px] text-[#6b7280]">
-                        There is a simpler way to work.
-                    </motion.p>
-                </motion.div>
-
-                {/* ── 3-col panel ── */}
-                <motion.div
-                    className="grid grid-cols-1 md:grid-cols-3 border border-[#d1d5db] rounded-2xl overflow-hidden bg-white"
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: "-60px" }}
-                    variants={stagger}
-                >
-                    {steps.map(({ num, title, desc, Illustration }, i) => (
-                        <motion.div
-                            key={num}
-                            variants={fadeUp}
-                            className={[
-                                "flex flex-col",
-                                i < steps.length - 1 ? "md:border-r border-[#e5e7eb]" : "",
-                                "border-b md:border-b-0 border-[#e5e7eb]",
-                            ].join(" ")}
-                        >
-                            {/* Top: text */}
-                            <div className="p-6 border-b border-[#e5e7eb]">
-                                <p className="text-[12px] font-medium text-[#9ca3af] mb-3 tracking-widest">{num}</p>
-                                <h3 className="text-[15px] font-semibold text-[#111827] mb-2 leading-snug">{title}</h3>
-                                <p className="text-[13px] text-[#6b7280] leading-relaxed">{desc}</p>
-                            </div>
-                            {/* Bottom: illustration */}
-                            <div className="flex-1 flex items-center justify-center p-5 bg-white min-h-[200px]">
-                                <Illustration />
-                            </div>
-                        </motion.div>
-                    ))}
-                </motion.div>
-
+          <div className={`absolute left-6 top-[102px] h-[240px] w-[350px] rounded-[10px] border border-[#2a2a2a] bg-[linear-gradient(180deg,#191919,#121212)] ${fadeB}`}>
+            <div className="absolute left-3.5 top-3.5 flex gap-1.5">
+              {[0, 1, 2].map((k) => (
+                <i key={k} className="h-[7px] w-[7px] rounded-full bg-[#3a3a3a]" />
+              ))}
             </div>
-        </section>
-    );
+            <div className="absolute left-[126px] top-2 flex h-5 w-[220px] items-center justify-center gap-1.5 rounded-md border border-[#2c2c2c] bg-[#202020] font-['JetBrains_Mono',monospace] text-[9.5px] text-[#7a7a7a]">
+              <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="#8a8a8a" strokeWidth={1}>
+                <circle cx="5" cy="5" r="4.2" />
+                <ellipse cx="5" cy="5" rx="1.8" ry="4.2" />
+                <path d="M.8 5h8.4" />
+              </svg>
+              <span>
+                https://<b className="font-medium text-[#e8e8e8]">your.site</b>
+                <i className="ml-0.5 inline-block h-2.5 w-px align-[-1px] bg-[#e8e8e8] animate-[sb-blink_1s_steps(1)_infinite] motion-reduce:animate-none" />
+              </span>
+            </div>
+            <div className="absolute inset-x-0 top-9 h-px bg-[#242424]" />
+            <div className={`${blk} left-[30px] top-14 h-[22px] w-[68px] bg-[#3a3a3a]`} />
+            <div className={`${blk} left-[172px] top-14 h-5 w-[170px] bg-[#262626]`} />
+            <div className={`${blk} left-[30px] top-[114px] h-12 w-[180px] bg-[#262626]`} />
+            <div className={`${blk} left-[230px] top-[114px] h-12 w-28 bg-[#1d1d1d]`} />
+            <div className={`${blk} left-[30px] top-[178px] h-3.5 w-[132px] bg-[#222]`} />
+          </div>
+        </Card>
+
+        {/* ===== Bots ===== */}
+        <Card className="col-[3] row-[1/3] max-[1240px]:h-[300px]">
+          <Head
+            title="Bots"
+            icon={
+              <svg className={ic} viewBox="0 0 16 16" fill="#fff">
+                <path d="M8 1.5c3.6 0 6 2.4 6 5.6V12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7.1C2 3.9 4.4 1.5 8 1.5Z" />
+                <rect x="4" y="6.2" width="8" height="3.4" rx="1.7" fill="#111" />
+                <circle cx="6.2" cy="7.9" r=".9" fill="#fff" />
+                <circle cx="9.8" cy="7.9" r=".9" fill="#fff" />
+              </svg>
+            }
+          >
+            Create custom blockchain, Discord, and Twitter bots, leveraging the power of automation and technology.
+          </Head>
+
+          <div className="absolute left-6 top-[122px] h-[200px] w-[420px] rounded-l-xl border border-r-0 border-[#2a2a2a] bg-[#151515]">
+            <div className="absolute left-3.5 top-3.5 grid h-9 w-9 place-items-center overflow-hidden rounded-full border border-[#333] bg-[#222]">
+              <Image src="/logo.png" alt="BagUi" width={20} height={20} className="h-5 w-5 object-contain" />
+            </div>
+            <div className="absolute left-[60px] top-5 flex items-center gap-2 text-[13px] font-semibold">
+              BagUi
+              <span className="flex h-[15px] items-center rounded px-1.5 text-[8px] font-bold tracking-[0.4px] text-[#111] bg-[#f1f1f1]">BOT</span>
+            </div>
+            <div className="absolute left-[62px] top-[54px] h-[84px] w-px bg-[#333]" />
+            <div className="absolute left-[76px] top-[52px] flex items-center gap-2 text-[13px]">
+              Welcome to BagUi!
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="#fff"
+                className="origin-center animate-[sb-twinkle_2.2s_ease-in-out_infinite] motion-reduce:animate-none"
+              >
+                <path d="M6 1c.4 2.7 1.3 3.6 4 4-2.7.4-3.6 1.3-4 4-.4-2.7-1.3-3.6-4-4 2.7-.4 3.6-1.3 4-4Z" />
+                <path d="M11 8.5c.2 1.2.6 1.6 1.8 1.8-1.2.2-1.6.6-1.8 1.8-.2-1.2-.6-1.6-1.8-1.8 1.2-.2 1.6-.6 1.8-1.8Z" />
+              </svg>
+            </div>
+            <span className={`${line} left-[76px] top-[84px] w-[228px] bg-[#2b2b2b] [animation-delay:0s]`} />
+            <span className={`${line} left-[76px] top-24 w-[300px] bg-[#232323] [animation-delay:.35s]`} />
+            <span className={`${line} left-[76px] top-[114px] w-[180px] bg-[#2b2b2b] [animation-delay:.7s]`} />
+            <span className={`${line} left-[76px] top-[126px] w-[260px] bg-[#232323] [animation-delay:1.05s]`} />
+            <div className="absolute inset-x-0 top-[144px] flex h-[30px] items-center gap-2.5 border-t border-[#262626] bg-[#1c1c1c] pl-3.5 text-[9px] text-[#666]">
+              <i className="grid h-4 w-4 place-items-center rounded-full bg-[#3a3a3a] text-xs font-bold not-italic leading-none text-[#151515]">+</i>
+              Message # Welcome
+            </div>
+          </div>
+        </Card>
+
+        {/* ===== Consulting (top right) ===== */}
+        <Card className="col-[4] row-[1] max-[1240px]:h-[196px]">
+          <svg className="absolute left-0 top-0" width="382" height="196" viewBox="0 0 382 196" fill="none" stroke="#2c2c2c" strokeWidth={1.2}>
+            <defs>
+              <linearGradient id="bagui-flow" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#fff" stopOpacity="0" />
+                <stop offset=".5" stopColor="#fff" />
+                <stop offset="1" stopColor="#fff" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path d="M294 0V80" />
+            <path d="M84 80H350Q366 80 366 96V112" />
+            <path d="M57 0V24" />
+            <path
+              className={flow}
+              d="M84 80H350Q366 80 366 96V112"
+              stroke="url(#bagui-flow)"
+              strokeWidth={1.6}
+              strokeDasharray="60 400"
+              strokeDashoffset={60}
+            />
+            <path
+              className={`${flow} [animation-delay:1s] [animation-duration:2.4s]`}
+              d="M294 0V80"
+              stroke="url(#bagui-flow)"
+              strokeWidth={1.6}
+              strokeDasharray="30 200"
+              strokeDashoffset={30}
+            />
+          </svg>
+          <div className="absolute left-8 top-6 grid h-[50px] w-[50px] place-items-center rounded-[9px] border border-[#3a3a3a] bg-[linear-gradient(180deg,#262626,#171717)] shadow-[0_6px_16px_rgba(0,0,0,.5)]">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#e6e6e6" className="animate-[sb-spin_8s_linear_infinite] motion-reduce:animate-none">
+              <path
+                fillRule="evenodd"
+                d="M10.3 1h3.4l.6 3 1.9.8 2.6-1.7 2.4 2.4-1.7 2.6.8 1.9 3 .6v3.4l-3 .6-.8 1.9 1.7 2.6-2.4 2.4-2.6-1.7-1.9.8-.6 3h-3.4l-.6-3-1.9-.8-2.6 1.7-2.4-2.4 1.7-2.6-.8-1.9-3-.6v-3.4l3-.6.8-1.9-1.7-2.6 2.4-2.4 2.6 1.7 1.9-.8ZM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"
+              />
+            </svg>
+          </div>
+          <Head
+            className="right-2.5 top-[98px]"
+            title="Consulting"
+            icon={
+              <svg className={ic} viewBox="0 0 16 16" fill="#fff">
+                <path d="M2 2h8a1.5 1.5 0 0 1 1.5 1.5V8A1.5 1.5 0 0 1 10 9.5H6L3 12V9.5H2A1.5 1.5 0 0 1 .5 8V3.5A1.5 1.5 0 0 1 2 2Z" />
+                <path d="M12.8 5.2H14a1.5 1.5 0 0 1 1.5 1.5v4.5A1.5 1.5 0 0 1 14 12.7h-.5V15l-2.6-2.3H8a1.5 1.5 0 0 1-1.4-1h3.9a2.3 2.3 0 0 0 2.3-2.3Z" />
+              </svg>
+            }
+          >
+            Tailored advice and guidance to help your business succeed.
+            <br />
+            From ideation to launch, we are here to support you.
+          </Head>
+        </Card>
+
+        {/* ===== Discord Experience ===== */}
+        <Card className="col-[1] row-[3] max-[1240px]:h-[300px]">
+          <Head title="Discord Experience" icon={<FaDiscord className={ic} color="#fff" />}>
+            Discord building strategy focuses on creating interactive and engaging elements for your server.
+          </Head>
+          <svg
+            className="absolute left-1/2 top-[196px] h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2 animate-[sb-ring-spin_20s_linear_infinite] motion-reduce:animate-none"
+            viewBox="0 0 220 220"
+            fill="none"
+          >
+            <defs>
+              <linearGradient id="bagui-rg1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#5a5a5a" />
+                <stop offset=".5" stopColor="#2a2a2a" />
+                <stop offset="1" stopColor="#4a4a4a" />
+              </linearGradient>
+              <linearGradient id="bagui-rg2" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#3a3a3a" stopOpacity="0" />
+                <stop offset=".6" stopColor="#4a4a4a" />
+                <stop offset="1" stopColor="#3a3a3a" stopOpacity=".2" />
+              </linearGradient>
+            </defs>
+            <circle cx="110" cy="110" r="72" stroke="url(#bagui-rg1)" strokeWidth={1.2} />
+            <circle cx="110" cy="110" r="100" stroke="url(#bagui-rg2)" strokeWidth={1.2} strokeDasharray="180 60 140 248" />
+            <circle cx="110" cy="110" r="86" stroke="#262626" strokeWidth={1} />
+          </svg>
+          <div className={pulse} />
+          <div className={`${pulse} [animation-delay:1.4s]`} />
+          <div className="absolute left-1/2 top-[196px] grid h-[88px] w-[88px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#3d3d3d] bg-[radial-gradient(circle_at_50%_30%,#262626,#141414)] shadow-[0_10px_30px_rgba(0,0,0,.6)]">
+            <FaDiscord className="h-[30px] w-[30px]" color="#fff" />
+          </div>
+        </Card>
+
+        {/* ===== Consulting (dock) ===== */}
+        <Card className="col-[2/4] row-[3] max-[1240px]:h-[300px]">
+          <Head
+            title="Consulting"
+            icon={
+              <svg className={ic} viewBox="0 0 16 16" fill="#fff">
+                <path d="M9.6 1.2 14.8 6.4l-1.4 1.4-1-.3-2.7 2.7.2 2.6-1.4 1.4-2.6-2.6L2.4 15 1 13.6l3.4-3.5-2.6-2.6 1.4-1.4 2.6.2 2.7-2.7-.3-1Z" />
+              </svg>
+            }
+          >
+            Leverage the power of blockchain to deliver expert solutions that meet your unique needs.
+          </Head>
+          <div className="absolute left-[22px] top-[120px] h-[120px] w-[500px] rounded-l-[22px] border border-r-0 border-[#2a2a2a] bg-[linear-gradient(180deg,#171717,#101010)] shadow-[inset_0_1px_0_rgba(255,255,255,.04)]">
+            {/* macOS app */}
+            <div className={`${app} left-[60px] top-[62px] h-[76px] w-[76px] bg-[linear-gradient(180deg,#3fb6ff_0%,#1d7cf2_100%)] [animation-delay:0s]`}>
+              <FaApple className="h-[34px] w-[34px]" color="#fff" />
+            </div>
+            {/* BagUi */}
+            <div className={`${app} left-[168px] top-[58px] h-20 w-20 border border-[#3a3a3a] bg-[linear-gradient(180deg,#2a2a2a,#151515)] [animation-delay:.5s]`}>
+              <Image src="/logo.png" alt="BagUi" width={40} height={40} className="h-10 w-10 object-contain" />
+            </div>
+            <div className="absolute left-[168px] top-[110px] h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-[#bbb] animate-[sb-dot_3.5s_ease-in-out_infinite] [animation-delay:.5s] motion-reduce:animate-none" />
+            {/* terminal */}
+            <div className={`${app} left-[274px] top-[62px] h-[74px] w-[74px] border-2 border-[#e8e8e8] bg-[#0b0b0b] [animation-delay:1s]`}>
+              <svg width="40" height="30" viewBox="0 0 40 30" fill="none" stroke="#f2f2f2" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 6l9 7-9 7M18 24h14" />
+              </svg>
+            </div>
+            {/* crypto wallet */}
+            <div className={`${app} left-[370px] top-[66px] h-[70px] w-[70px] bg-[linear-gradient(180deg,#fbe9d7,#f2cfae)] [animation-delay:1.5s]`}>
+              <FaEthereum className="h-[38px] w-[30px]" color="#e2761b" />
+            </div>
+            {/* chart */}
+            <div className={`${app} left-[452px] top-[74px] h-[60px] w-[60px] bg-[linear-gradient(180deg,#1f2a3a,#0f1622)] [animation-delay:2s]`}>
+              <svg width="40" height="28" viewBox="0 0 40 28" fill="none" strokeWidth={2.4} strokeLinecap="round">
+                <path d="M2 22 12 12l7 6L30 6l8 6" stroke="#5aa2ff" />
+                <path d="M2 26h36" stroke="#2c3a50" />
+              </svg>
+            </div>
+          </div>
+        </Card>
+
+        {/* ===== Smart contract ===== */}
+        <Card className="col-[4] row-[2/4] max-[1240px]:h-[376px]">
+          <Head
+            title="Smart contract development"
+            icon={
+              <svg className={ic} viewBox="0 0 16 16" fill="#fff">
+                <path d="M3.5 1H10l3.5 3.5V14a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1Z" />
+                <path d="M10 1v3.5h3.5" fill="#bbb" />
+              </svg>
+            }
+          >
+            Gas-optimized solutions and custom-built contracts tailored to your specific needs.
+          </Head>
+          <div className={`absolute inset-0 ${fadeB}`}>
+            <div className="absolute inset-0 animate-[sb-float_5s_ease-in-out_infinite] motion-reduce:animate-none">
+              <div className="absolute left-[62px] top-[146px] h-[300px] w-[260px] rounded-md border border-[#333] bg-[linear-gradient(180deg,#222_0%,#161616_70%)] [clip-path:polygon(0_0,calc(100%_-_88px)_0,100%_88px,100%_100%,0_100%)]" />
+              <div className="absolute left-[234px] top-[146px] h-[88px] w-[88px] rounded-bl-lg bg-[linear-gradient(225deg,#151515_0%,#151515_48%,#3a3a3a_50%,#4a4a4a_100%)] [clip-path:polygon(0_0,100%_100%,0_100%)] [filter:drop-shadow(-4px_6px_8px_rgba(0,0,0,.5))]" />
+              <div className="absolute left-[84px] top-[200px] font-['JetBrains_Mono',monospace]">
+                <b className="block text-xs font-medium tracking-[0.3px] text-[#cfcfcf]">smrtcntrct</b>
+                <pre className="mt-3 font-['JetBrains_Mono',monospace] text-[8.5px] leading-3 text-[#4a4a4a] animate-[sb-code_6s_steps(28,end)_infinite] motion-reduce:animate-none">
+                  {`final() public {
+  uint256 x = 0x01;
+  require(owner);
+  emit Deployed(x);
+}`}
+                </pre>
+              </div>
+            </div>
+          </div>
+          <div className="absolute left-[120px] top-[258px] flex h-[46px] w-36 items-center justify-center gap-2.5 rounded-[9px] border border-[#474747] bg-[linear-gradient(180deg,#2e2e2e,#232323)] text-[19px] font-semibold shadow-[0_10px_24px_rgba(0,0,0,.55)] animate-[sb-float_5s_ease-in-out_infinite,sb-glow_2.5s_ease-in-out_infinite] motion-reduce:animate-none">
+            Deploy
+            <svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="#fff" strokeWidth={1.6} strokeLinejoin="round">
+              <path d="M2.5 1.5h7l4 4v11h-11z" />
+              <path d="M9.5 1.5v4h4" />
+              <path d="M8 13V8.5M6 10.5 8 8.5l2 2" strokeLinecap="round" />
+            </svg>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
 }
