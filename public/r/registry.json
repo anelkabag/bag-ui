@@ -124,6 +124,23 @@
       }
     },
     {
+      "name": "hero11",
+      "type": "registry:block",
+      "title": "Hero Exemple 11",
+      "description": "AI browser-automation hero with workflow previews, product metrics, and responsive navigation.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/default/blocks/hero/hero11.tsx",
+          "type": "registry:block",
+          "target": "components/blocks/hero-ex-11.tsx"
+        }
+      ],
+      "access": {
+        "tier": "pro"
+      }
+    },
+    {
       "name": "hero3",
       "type": "registry:block",
       "title": "Hero Exemple 3",
